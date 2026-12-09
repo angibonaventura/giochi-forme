@@ -1,0 +1,357 @@
+<title>Trova la forma</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: una colonna centrata, un livello alla volta; pulsanti grandi per le dita dei bambini. */
+:root{
+  --bg:#eef4fb; --surface:#ffffff; --ink:#1b2a41; --muted:#5b6b82; --line:#cfdcec;
+  --accent:#2e6fe0; --accent-ink:#ffffff; --ok:#16875a; --bad:#c2453f;
+  --neutral-fill:#dbe6f5; --neutral-stroke:#8ea6c6; --edge:rgba(20,30,50,.18);
+  --p0:#ef5b3c; --p1:#2f7de1; --p2:#25a86b; --p3:#f5b301; --p4:#8b5cd6; --p5:#e9559a;
+  --display:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1626; --surface:#18233a; --ink:#eef3fb; --muted:#9fb0c9; --line:#2b3b5a;
+    --accent:#6aa0ff; --accent-ink:#0f1626; --ok:#4cc38a; --bad:#ff8a80;
+    --neutral-fill:#25334f; --neutral-stroke:#5b739b; --edge:rgba(255,255,255,.22);
+    --p0:#ff7a5c; --p1:#5a9bff; --p2:#3fc98a; --p3:#ffc933; --p4:#a98aea; --p5:#f57ab4;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1626; --surface:#18233a; --ink:#eef3fb; --muted:#9fb0c9; --line:#2b3b5a;
+  --accent:#6aa0ff; --accent-ink:#0f1626; --ok:#4cc38a; --bad:#ff8a80;
+  --neutral-fill:#25334f; --neutral-stroke:#5b739b; --edge:rgba(255,255,255,.22);
+  --p0:#ff7a5c; --p1:#5a9bff; --p2:#3fc98a; --p3:#ffc933; --p4:#a98aea; --p5:#f57ab4;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;font-size:17px;line-height:1.45;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:600;font-size:2rem;margin:0;letter-spacing:.01em;text-wrap:balance}
+.stars{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:1.3rem;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 10px}
+.stars svg{width:26px;height:26px;fill:var(--p3);stroke:var(--edge);stroke-width:2}
+.stars.pulse{animation:pop .5s}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{flex:1 1 150px;font:inherit;font-weight:800;font-size:.95rem;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;text-align:left;display:flex;gap:10px;align-items:center}
+nav button .n{font-family:var(--display);font-size:1.2rem;width:30px;height:30px;border-radius:50%;background:var(--neutral-fill);display:grid;place-items:center;flex:none}
+nav button[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+nav button[aria-selected="true"] .n{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#stage{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:20px;min-height:420px;display:flex;flex-direction:column;gap:18px;align-items:stretch}
+.prompt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.kicker{margin:0;color:var(--muted);font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.big{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,6vw,2.4rem);margin:0;text-wrap:balance;line-height:1.15}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--neutral-fill);border:2px solid var(--neutral-stroke)}
+.dots i.done{background:var(--ok);border-color:var(--ok)}
+.dots i.now{border-color:var(--accent);background:var(--surface)}
+.say{font:inherit;font-weight:800;font-size:.95rem;color:var(--accent);background:transparent;border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:40px}
+.say svg{width:20px;height:20px;fill:currentColor}
+.opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.tile{width:clamp(92px,27vw,150px);aspect-ratio:1;background:var(--bg);border:3px solid var(--line);border-radius:20px;padding:10px;cursor:pointer}
+.tile:hover{border-color:var(--accent)}
+.name-btn{font-family:var(--display);font-weight:600;font-size:1.5rem;color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:14px 24px;min-height:64px;cursor:pointer}
+.name-btn:hover{border-color:var(--accent)}
+.showcase{width:clamp(150px,45vw,220px);aspect-ratio:1;margin:0 auto}
+.shape{display:block;width:100%;height:100%}
+.shape ellipse,.shape rect,.shape polygon{fill:var(--fill);stroke:var(--edge);stroke-width:2.5}
+.ok{border-color:var(--ok)!important;animation:pop .5s}
+.no{animation:shake .4s}
+.msg{margin:0;min-height:1.6em;text-align:center;font-weight:800;color:var(--muted)}
+.msg.good{color:var(--ok)}
+.msg.warn{color:var(--bad)}
+.scene{width:100%;max-width:460px;margin:0 auto;display:block;overflow:visible}
+.part{cursor:pointer;transform-box:fill-box;transform-origin:center}
+.part ellipse,.part rect,.part polygon{fill:var(--neutral-fill);stroke:var(--neutral-stroke);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.part.found ellipse,.part.found rect,.part.found polygon{fill:var(--fill);stroke:var(--edge)}
+.part.found{cursor:default;animation:pop .5s}
+.part.no{animation:shake .4s}
+.part:hover:not(.found) ellipse,.part:hover:not(.found) rect,.part:hover:not(.found) polygon{stroke:var(--accent)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:18px;padding:8px;cursor:pointer}
+.slot .glyph{width:100%;max-width:130px;aspect-ratio:1;background:var(--bg);border:3px dashed var(--line);border-radius:18px;padding:10px}
+.slot .glyph svg{width:100%;height:100%;display:block}
+.slot .outline ellipse,.slot .outline rect,.slot .outline polygon{fill:none;stroke:var(--neutral-stroke);stroke-width:3;stroke-dasharray:6 5}
+.slot.filled .glyph{border-style:solid;border-color:var(--ok);animation:pop .5s}
+.slot .label{font-family:var(--display);font-weight:500;font-size:1.05rem;color:var(--muted)}
+.slot.no .glyph{animation:shake .4s;border-color:var(--bad)}
+.tray{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;padding:14px;border-radius:18px;background:var(--bg);border:2px solid var(--line);min-height:120px}
+.piece{width:88px;height:88px;touch-action:none;cursor:grab;border-radius:16px;padding:4px;transition:transform .2s;user-select:none;-webkit-user-select:none}
+.piece.dragging{transition:none;z-index:20;position:relative;cursor:grabbing;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.piece.sel{outline:3px solid var(--accent);outline-offset:2px}
+.piece.no{animation:shake .4s}
+.end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:20px 0}
+.end .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--display);font-weight:600;font-size:1.2rem;border-radius:16px;padding:12px 24px;min-height:56px;cursor:pointer;border:3px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:transparent;color:var(--accent)}
+.adult{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px 20px;font-size:.95rem;color:var(--muted)}
+.adult h2{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0 0 6px;color:var(--ink)}
+.adult p{margin:0 0 6px;max-width:65ch}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Trova la forma</h1>
+    <div class="stars" id="starsBox" title="Le tue stelle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22.5,9.6 16.8,14.5 18.6,22 12,18 5.4,22 7.2,14.5 1.5,9.6 9,9"/></svg>
+      <span id="stars" aria-label="Stelle guadagnate">0</span>
+    </div>
+  </header>
+  <section id="stage" aria-live="off"></section>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <section class="adult">
+    <h2>Per genitori e insegnanti</h2>
+    <p>Pensato per bambini dai 3 ai 6 anni. Giocate insieme: chiedete di dire il nome della forma ad alta voce prima di toccarla.</p>
+    <p>I colori cambiano di proposito a ogni domanda, così conta solo la forma. Le domande alternano due modi: trovare la forma dal suo nome, oppure dire il nome di una forma mostrata.</p>
+    <p>Dopo il gioco provate una caccia alle forme in casa: un piatto è un cerchio, una finestra un rettangolo.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var TYPES=['cerchio','quadrato','triangolo','rettangolo','rombo','ovale'];
+  var NAME={
+    cerchio:{many:'cerchi',def:'il cerchio',indef:'un cerchio'},
+    quadrato:{many:'quadrati',def:'il quadrato',indef:'un quadrato'},
+    triangolo:{many:'triangoli',def:'il triangolo',indef:'un triangolo'},
+    rettangolo:{many:'rettangoli',def:'il rettangolo',indef:'un rettangolo'},
+    rombo:{many:'rombi',def:'il rombo',indef:'un rombo'},
+    ovale:{many:'ovali',def:"l'ovale",indef:'un ovale'}
+  };
+  var TILE={
+    cerchio:'<ellipse cx="50" cy="50" rx="44" ry="44"/>',
+    quadrato:'<rect x="10" y="10" width="80" height="80"/>',
+    triangolo:'<polygon points="50,8 94,88 6,88"/>',
+    rettangolo:'<rect x="4" y="26" width="92" height="48"/>',
+    rombo:'<polygon points="50,4 92,50 50,96 8,50"/>',
+    ovale:'<ellipse cx="50" cy="50" rx="46" ry="28"/>'
+  };
+  var BOX={
+    cerchio:'<ellipse cx="50" cy="50" rx="48" ry="48"/>',
+    ovale:'<ellipse cx="50" cy="50" rx="48" ry="48"/>',
+    quadrato:'<rect x="2" y="2" width="96" height="96"/>',
+    rettangolo:'<rect x="2" y="2" width="96" height="96"/>',
+    triangolo:'<polygon points="50,2 98,98 2,98"/>',
+    rombo:'<polygon points="50,2 98,50 50,98 2,50"/>'
+  };
+  var SCENES=[
+    {name:'La casa',vb:'0 0 290 235',parts:[
+      ['ovale',10,12,70,30],['rombo',225,18,48,66],['rettangolo',175,40,22,45],['triangolo',50,28,190,72],
+      ['quadrato',80,98,130,130],['rettangolo',130,158,34,70],['cerchio',92,118,30,30],['cerchio',172,118,30,30]]},
+    {name:'Il robot',vb:'0 0 280 240',parts:[
+      ['ovale',36,120,32,70],['ovale',212,120,32,70],['rettangolo',92,200,26,38],['rettangolo',162,200,26,38],
+      ['rettangolo',75,116,130,84],['rombo',128,138,24,36],['quadrato',95,22,90,90],['rombo',128,0,24,24],
+      ['cerchio',112,42,24,24],['cerchio',146,42,24,24],['triangolo',132,72,16,20],['ovale',116,92,48,12]]},
+    {name:'Il treno',vb:'0 0 250 200',parts:[
+      ['ovale',26,6,40,22],['rettangolo',38,30,24,50],['rettangolo',20,76,170,72],['quadrato',118,40,70,70],
+      ['triangolo',112,6,84,38],['cerchio',30,138,44,44],['cerchio',92,138,44,44],['cerchio',140,138,44,44],['rombo',190,96,36,44]]}
+  ];
+  var PRAISE=['Bravo!','Giusto!','Perfetto!','Ottimo!','Che bravo!'];
+
+  var $=function(s){return document.querySelector(s)};
+  var stage=$('#stage'), msg=$('#msg');
+  var state={level:1,stars:0};
+  var L1={},L2={scene:-1},L3={};
+
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function tile(type,pi,cls){return '<svg viewBox="0 0 100 100" class="shape '+(cls||'')+'" style="--fill:var(--p'+pi+')" aria-hidden="true">'+TILE[type]+'</svg>';}
+  function setMsg(t,k){msg.textContent=t||'';msg.className='msg'+(k?' '+k:'');}
+  function addStar(){state.stars++;$('#stars').textContent=state.stars;var b=$('#starsBox');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');}
+  function flash(el,cls){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);}
+  function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+  var SAY_BTN=function(t){return '<button class="say" data-say="'+t.replace(/"/g,'&quot;')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Ascolta</button>';};
+
+  /* ---------- Livello 1 ---------- */
+  var ROUNDS=8;
+  function startL1(){
+    L1={i:0,score:0,tries:0,order:shuffle(TYPES).concat(shuffle(TYPES).slice(0,ROUNDS-TYPES.length))};
+    showL1();
+  }
+  function dots(i,n,donecount){var s='<div class="dots" aria-hidden="true">';for(var k=0;k<n;k++)s+='<i class="'+(k<i?'done':(k===i?'now':''))+'"></i>';return s+'</div>';}
+  function showL1(){
+    setMsg('');
+    if(L1.i>=ROUNDS){
+      stage.innerHTML='<div class="end"><h2 class="big">Hai finito!</h2><p class="big" style="font-size:1.3rem">Forme indovinate al primo colpo: '+L1.score+' su '+ROUNDS+'.</p>'+
+        '<div class="row"><button class="btn" data-act="again1">Gioca ancora</button></div></div>';
+      return;
+    }
+    var t=L1.order[L1.i]; L1.tries=0; L1.target=t;
+    var mode=L1.i%2===0?'find':'name';
+    L1.mode=mode;
+    var opts=shuffle([t].concat(shuffle(TYPES.filter(function(x){return x!==t;})).slice(0,2)));
+    var pal=shuffle([0,1,2,3,4,5]);
+    var h='<div class="prompt"><p class="kicker">Domanda '+(L1.i+1)+' di '+ROUNDS+'</p>';
+    if(mode==='find'){
+      var q="Dov'è "+NAME[t].def+"?";
+      h+='<h2 class="big">'+q+'</h2>'+SAY_BTN(q)+'</div><div class="opts">';
+      opts.forEach(function(o,k){h+='<button class="tile" data-pick="'+o+'" aria-label="'+o+'">'+tile(o,pal[k])+'</button>';});
+      h+='</div>';
+    }else{
+      h+='<h2 class="big">Che forma è questa?</h2>'+SAY_BTN('Che forma è questa?')+'</div>'+
+         '<div class="showcase">'+tile(t,pal[0])+'</div><div class="opts">';
+      opts.forEach(function(o){h+='<button class="name-btn" data-pick="'+o+'">'+o+'</button>';});
+      h+='</div>';
+    }
+    h+=dots(L1.i,ROUNDS);
+    stage.innerHTML=h;
+  }
+  function pickL1(btn){
+    if(L1.locked)return;
+    var o=btn.dataset.pick;
+    if(o===L1.target){
+      L1.locked=true; btn.classList.add('ok'); setMsg(pick(PRAISE),'good');
+      if(L1.tries===0){L1.score++;addStar();}
+      setTimeout(function(){L1.locked=false;L1.i++;showL1();},1000);
+    }else{
+      L1.tries++; flash(btn,'no');
+      setMsg(L1.mode==='find'?('Quella è '+NAME[o].indef+'. Riprova!'):'Guarda bene la forma e riprova!','warn');
+    }
+  }
+
+  /* ---------- Livello 2 ---------- */
+  function startL2(){
+    L2.scene=(L2.scene+1)%SCENES.length;
+    var sc=SCENES[L2.scene];
+    L2.targets=shuffle(TYPES.filter(function(t){return sc.parts.some(function(p){return p[0]===t;});}));
+    L2.ti=0; L2.found={};
+    var h='<div class="prompt" id="p2"></div><svg class="scene" viewBox="'+sc.vb+'" role="img" aria-label="'+sc.name+'">';
+    sc.parts.forEach(function(p,i){
+      h+='<g class="part t-'+p[0]+'" data-i="'+i+'" style="--fill:var(--p'+TYPES.indexOf(p[0])+')"><svg x="'+p[1]+'" y="'+p[2]+'" width="'+p[3]+'" height="'+p[4]+'" viewBox="0 0 100 100" preserveAspectRatio="none">'+BOX[p[0]]+'</svg></g>';
+    });
+    h+='</svg>';
+    stage.innerHTML=h; setMsg('');
+    updateP2();
+  }
+  function need(type){return SCENES[L2.scene].parts.filter(function(p){return p[0]===type;}).length;}
+  function have(type){var n=0;SCENES[L2.scene].parts.forEach(function(p,i){if(p[0]===type&&L2.found[i])n++;});return n;}
+  function updateP2(){
+    var sc=SCENES[L2.scene], t=L2.targets[L2.ti], n=need(t);
+    var q=n===1?('Tocca '+NAME[t].def+'!'):('Tocca tutti i '+NAME[t].many+'!');
+    $('#p2').innerHTML='<p class="kicker">'+sc.name+' · '+(L2.ti+1)+' di '+L2.targets.length+'</p><h2 class="big">'+q+'</h2>'+
+      (n>1?'<p class="kicker">Trovati '+have(t)+' di '+n+'</p>':'')+SAY_BTN(q);
+  }
+  function tapPart(g){
+    var i=+g.dataset.i; if(L2.found[i]||L2.done)return;
+    var type=SCENES[L2.scene].parts[i][0], t=L2.targets[L2.ti];
+    if(type===t){
+      L2.found[i]=1; g.classList.add('found');
+      if(have(t)===need(t)){
+        addStar(); setMsg(pick(PRAISE),'good'); L2.ti++;
+        if(L2.ti>=L2.targets.length){L2.done=true;setTimeout(endL2,900);}
+        else setTimeout(function(){setMsg('');updateP2();},800);
+      }else{ setMsg('Ne manca ancora una!','good'); updateP2(); }
+    }else{
+      flash(g,'no'); setMsg('Quella è '+NAME[type].indef+'. Cerca '+NAME[t].def+'!','warn');
+    }
+  }
+  function endL2(){
+    L2.done=false; setMsg('');
+    $('#p2').innerHTML='<h2 class="big">Hai trovato tutte le forme!</h2><div class="end" style="padding:8px 0"><div class="row"><button class="btn" data-act="next2">Un\'altra scena</button><button class="btn alt" data-act="go3">Livello 3</button></div></div>';
+  }
+
+  /* ---------- Livello 3 ---------- */
+  var R3=3;
+  function startL3(){L3={round:0,sel:null,placed:0};showL3();}
+  function showL3(){
+    setMsg('Trascina ogni forma nella sua sagoma, oppure toccala e poi tocca la sagoma.');
+    var types=shuffle(TYPES).slice(0,4);
+    var pal=shuffle([0,1,2,3,4,5]);
+    L3.types=types; L3.pal={}; types.forEach(function(t,k){L3.pal[t]=pal[k];}); L3.placed=0; L3.sel=null;
+    var h='<div class="prompt"><p class="kicker">Gioco '+(L3.round+1)+' di '+R3+'</p><h2 class="big">Metti ogni forma al suo posto</h2></div><div class="board">';
+    shuffle(types).forEach(function(t){
+      h+='<div class="slot" data-type="'+t+'" style="--fill:var(--p'+L3.pal[t]+')"><div class="glyph"><svg class="outline" viewBox="0 0 100 100" aria-hidden="true">'+TILE[t]+'</svg></div><span class="label">'+t+'</span></div>';
+    });
+    h+='</div><div class="tray" id="tray">';
+    shuffle(types).forEach(function(t){h+='<div class="piece" data-type="'+t+'" role="button" tabindex="0" aria-label="'+t+'">'+tile(t,L3.pal[t])+'</div>';});
+    h+='</div>';
+    stage.innerHTML=h;
+  }
+  function placeable(piece,slot){return !slot.classList.contains('filled')&&slot.dataset.type===piece.dataset.type;}
+  function place(piece,slot){
+    slot.classList.add('filled'); slot.querySelector('.glyph').innerHTML=tile(slot.dataset.type,L3.pal[slot.dataset.type]);
+    piece.remove(); if(L3.sel===piece)L3.sel=null; L3.placed++; addStar(); setMsg(pick(PRAISE),'good');
+    if(L3.placed>=L3.types.length){setTimeout(function(){
+      L3.round++;
+      if(L3.round>=R3){
+        stage.innerHTML='<div class="end"><h2 class="big">Tutte le forme sono al loro posto!</h2><div class="row"><button class="btn" data-act="again3">Gioca ancora</button><button class="btn alt" data-act="go1">Torna al livello 1</button></div></div>'; setMsg('');
+      }else showL3();
+    },900);}
+  }
+  function wrong(piece,slot){
+    flash(piece,'no'); if(slot)flash(slot,'no'); setMsg('Quella sagoma non è per questa forma. Prova un\'altra!','warn');
+  }
+  var drag=null;
+  stage.addEventListener('pointerdown',function(e){
+    var p=e.target.closest('.piece'); if(!p||state.level!==3)return;
+    drag={p:p,id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false};
+    try{p.setPointerCapture(e.pointerId);}catch(x){}
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.sx, dy=e.clientY-drag.sy;
+    if(!drag.moved&&Math.hypot(dx,dy)>8){drag.moved=true;drag.p.classList.add('dragging');}
+    if(drag.moved)drag.p.style.transform='translate('+dx+'px,'+dy+'px) scale(1.15)';
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var p=drag.p, moved=drag.moved; drag=null;
+    p.classList.remove('dragging'); p.style.transform='';
+    if(!moved){ // tocco: seleziona o deseleziona
+      if(L3.sel===p){p.classList.remove('sel');L3.sel=null;}
+      else{ if(L3.sel)L3.sel.classList.remove('sel'); L3.sel=p; p.classList.add('sel'); setMsg('Ora tocca la sagoma giusta.'); }
+      return;
+    }
+    var hit=null;
+    stage.querySelectorAll('.slot').forEach(function(s){
+      var r=s.getBoundingClientRect(); if(e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6)hit=s;
+    });
+    if(hit&&placeable(p,hit))place(p,hit);
+    else if(hit&&!hit.classList.contains('filled'))wrong(p,hit);
+  }
+  stage.addEventListener('pointerup',endDrag);
+  stage.addEventListener('pointercancel',function(e){if(drag&&e.pointerId===drag.id){drag.p.classList.remove('dragging');drag.p.style.transform='';drag=null;}});
+  stage.addEventListener('keydown',function(e){
+    var p=e.target.closest&&e.target.closest('.piece'); if(!p)return;
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(L3.sel)L3.sel.classList.remove('sel');L3.sel=p;p.classList.add('sel');setMsg('Ora tocca la sagoma giusta.');}
+  });
+
+  /* ---------- Eventi comuni ---------- */
+  stage.addEventListener('click',function(e){
+    var t=e.target;
+    var act=t.closest('[data-act]'); if(act){
+      var a=act.dataset.act;
+      if(a==='again1')startL1(); else if(a==='go2')go(2); else if(a==='next2')startL2();
+      else if(a==='go3')go(3); else if(a==='again3')startL3(); else if(a==='go1')go(1);
+      return;
+    }
+    var s=t.closest('[data-say]'); if(s){say(s.dataset.say);return;}
+    if(state.level===1){var b=t.closest('[data-pick]'); if(b)pickL1(b);}
+    else if(state.level===2){var g=t.closest('.part'); if(g)tapPart(g);}
+    else if(state.level===3){
+      var sl=t.closest('.slot');
+      if(sl&&L3.sel&&!drag){
+        var p=L3.sel;
+        if(placeable(p,sl))place(p,sl);
+        else if(!sl.classList.contains('filled')){p.classList.remove('sel');L3.sel=null;wrong(p,sl);}
+      }
+    }
+  });
+
+  function go(l){
+    state.level=l;
+    document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.level===l));});
+    if(l===1)startL1(); else if(l===2){L2.scene=-1;startL2();} else startL3();
+  }
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.level);});});
+  go(1);
+})();
+</script>
