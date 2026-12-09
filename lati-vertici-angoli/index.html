@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lati, vertici e angoli</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: una colonna centrata, un compito alla volta; pulsanti grandi per le dita dei bambini. */
+:root{
+  --bg:#eef4fb; --surface:#ffffff; --ink:#1b2a41; --muted:#5b6b82; --line:#cfdcec;
+  --accent:#2e6fe0; --accent-ink:#ffffff; --ok:#16875a; --bad:#c2453f;
+  --neutral-fill:#dbe6f5; --neutral-stroke:#8ea6c6; --edge:rgba(20,30,50,.22);
+  --p0:#ef5b3c; --p1:#2f7de1; --p2:#25a86b; --p3:#f5b301; --p4:#8b5cd6; --p5:#e9559a;
+  --display:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1626; --surface:#18233a; --ink:#eef3fb; --muted:#9fb0c9; --line:#2b3b5a;
+    --accent:#6aa0ff; --accent-ink:#0f1626; --ok:#4cc38a; --bad:#ff8a80;
+    --neutral-fill:#25334f; --neutral-stroke:#5b739b; --edge:rgba(255,255,255,.28);
+    --p0:#ff7a5c; --p1:#5a9bff; --p2:#3fc98a; --p3:#ffc933; --p4:#a98aea; --p5:#f57ab4;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1626; --surface:#18233a; --ink:#eef3fb; --muted:#9fb0c9; --line:#2b3b5a;
+  --accent:#6aa0ff; --accent-ink:#0f1626; --ok:#4cc38a; --bad:#ff8a80;
+  --neutral-fill:#25334f; --neutral-stroke:#5b739b; --edge:rgba(255,255,255,.28);
+  --p0:#ff7a5c; --p1:#5a9bff; --p2:#3fc98a; --p3:#ffc933; --p4:#a98aea; --p5:#f57ab4;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;font-size:17px;line-height:1.45;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,6.4vw,2rem);margin:0;letter-spacing:.01em;text-wrap:balance}
+.stars{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:1.3rem;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 10px}
+.stars svg{width:26px;height:26px;fill:var(--p3);stroke:var(--edge);stroke-width:2}
+.stars.pulse{animation:pop .5s}
+button:focus-visible,.piece:focus-visible,.bin:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#stage{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:20px;min-height:420px;display:flex;flex-direction:column;gap:18px;align-items:stretch}
+.prompt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.kicker{margin:0;color:var(--muted);font-weight:800;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.big{font-family:var(--display);font-weight:600;font-size:clamp(1.6rem,6vw,2.3rem);margin:0;text-wrap:balance;line-height:1.15}
+.sub{margin:0;color:var(--muted);font-weight:700;font-size:1rem;max-width:46ch}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--neutral-fill);border:2px solid var(--neutral-stroke)}
+.dots i.done{background:var(--ok);border-color:var(--ok)}
+.dots i.now{border-color:var(--accent);background:var(--surface)}
+.say{font:inherit;font-weight:800;font-size:.95rem;color:var(--accent);background:transparent;border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:40px}
+.say svg{width:20px;height:20px;fill:currentColor}
+.opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.tile{width:clamp(92px,27vw,150px);aspect-ratio:1;background:var(--bg);border:3px solid var(--line);border-radius:20px;padding:10px;cursor:pointer}
+.tile:hover,.name-btn:hover,.num:hover{border-color:var(--accent)}
+.name-btn{font-family:var(--display);font-weight:600;font-size:1.5rem;color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:14px 24px;min-height:64px;cursor:pointer}
+.num{font-family:var(--display);font-weight:600;font-size:2.2rem;color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:20px;width:86px;height:86px;cursor:pointer}
+.showcase{width:clamp(150px,45vw,230px);aspect-ratio:1;margin:0 auto}
+.shape{display:block;width:100%;height:100%;overflow:visible}
+.shape .f{fill:var(--fill);stroke:var(--edge);stroke-width:2.5;stroke-linejoin:round}
+.shape .hi{fill:#fff;fill-opacity:.38;stroke:none}
+.shape .lo{fill:#000;fill-opacity:.22;stroke:none}
+.ok{border-color:var(--ok)!important;animation:pop .5s}
+.no{animation:shake .4s}
+.msg{margin:0;min-height:1.6em;text-align:center;font-weight:800;color:var(--muted)}
+.msg.good{color:var(--ok)}
+.msg.warn{color:var(--bad)}
+.end{text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;padding:20px 0}
+.end .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:var(--display);font-weight:600;font-size:1.2rem;border-radius:16px;padding:12px 24px;min-height:56px;cursor:pointer;border:3px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+.adult{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px 20px;font-size:.95rem;color:var(--muted)}
+.adult h2{font-family:var(--display);font-weight:600;font-size:1.15rem;margin:0 0 6px;color:var(--ink)}
+.adult p{margin:0 0 6px;max-width:65ch}
+/* classificazione */
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.bin{border:3px dashed var(--line);border-radius:18px;padding:8px 6px;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:center;min-height:120px;cursor:pointer}
+.bin .head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-family:var(--display);font-weight:600;font-size:1.1rem}
+.bin .head svg{width:34px;height:34px}
+.pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+.mini{display:inline-block;width:40px;height:40px;animation:pop .5s}
+.mini.s{width:24px;height:24px}
+.mini svg{width:100%;height:100%;display:block}
+.bin.no{animation:shake .4s;border-color:var(--bad)}
+.tray{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;padding:14px;border-radius:18px;background:var(--bg);border:2px solid var(--line);min-height:110px}
+.piece{width:72px;height:72px;touch-action:none;cursor:grab;border-radius:16px;padding:3px;user-select:none;-webkit-user-select:none}
+.piece.big{width:84px;height:84px}
+.piece.small{width:46px;height:46px;padding:2px}
+.piece.dragging{position:relative;z-index:20;cursor:grabbing;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.piece.sel{outline:3px solid var(--accent);outline-offset:2px}
+/* lati, vertici, angoli */
+.geo{display:block;width:clamp(220px,62vw,300px);height:auto;margin:0 auto;overflow:visible}
+.geo .f{fill:var(--fill);stroke:var(--edge);stroke-width:2.5;stroke-linejoin:round}
+.geo .body{cursor:pointer}
+.vtx{cursor:pointer}
+.vtx .dot{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+.vtx.found .dot{fill:var(--ok);stroke:var(--ok);animation:pop .5s;transform-box:fill-box;transform-origin:center}
+.badge{fill:var(--accent)}
+.badgetxt{fill:var(--accent-ink);font-family:var(--display);font-weight:600;font-size:9px;text-anchor:middle;dominant-baseline:central}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}
+.recap div{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left;font-size:.9rem}
+.recap b{display:block;font-family:var(--display);font-weight:600;font-size:1.05rem}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lati, vertici e angoli</h1>
+    <div class="stars" id="starsBox" title="Le tue stelle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22.5,9.6 16.8,14.5 18.6,22 12,18 5.4,22 7.2,14.5 1.5,9.6 9,9"/></svg>
+      <span id="stars" aria-label="Stelle guadagnate">0</span>
+    </div>
+  </header>
+  <section id="stage"></section>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <section class="adult">
+    <h2>Per genitori e insegnanti</h2>
+    <p>Pensato per bambini dai 5 ai 7 anni. Giocate insieme e chiedete di spiegare a voce le risposte.</p>
+    <p>Il bambino conta i lati, tocca i vertici e conta gli angoli di triangolo, quadrato, rettangolo, pentagono, esagono e cerchio. Dopo ogni risposta giusta i numeri compaiono uno alla volta, cos&#236; si impara a contare anche con il dito.</p>
+    <p>Il cerchio non ha lati, vertici n&#233; angoli: &#232; un caso utile da discutere. Alla fine compare un riepilogo con i numeri di ogni figura.</p>
+    <p>Dopo il gioco provate una caccia alle forme in casa: un piatto &#232; un cerchio, una finestra un rettangolo, un dado &#232; un cubo.</p>
+  </section>
+</div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var stage=$('#stage'), msg=$('#msg'), stars=0;
+var PRAISE=['Bravo!','Giusto!','Perfetto!','Ottimo!','Che bravo!'];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function setMsg(t,k){msg.textContent=t||'';msg.className='msg'+(k?' '+k:'');}
+function addStar(){stars++;$('#stars').textContent=stars;var b=$('#starsBox');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');}
+function flash(el,cls){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);}
+function say(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+function sayBtn(t){return '<button class="say" data-say="'+t.replace(/"/g,'&quot;')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Ascolta</button>';}
+function dotsHtml(i,n){var s='<div class="dots" aria-hidden="true">';for(var k=0;k<n;k++)s+='<i class="'+(k<i?'done':(k===i?'now':''))+'"></i>';return s+'</div>';}
+stage.addEventListener('click',function(e){var s=e.target.closest('[data-say]');if(s)say(s.dataset.say);});
+
+/* Lati, vertici e angoli */
+function reg(n){var a=[];for(var i=0;i<n;i++){var t=-Math.PI/2+i*2*Math.PI/n;a.push([+(50+42*Math.cos(t)).toFixed(1),+(52+42*Math.sin(t)).toFixed(1)]);}return a;}
+var S={
+  triangolo:{n:"il triangolo",N:"Triangolo",pts:[[50,10],[92,86],[8,86]]},
+  quadrato:{n:"il quadrato",N:"Quadrato",pts:[[14,14],[86,14],[86,86],[14,86]]},
+  rettangolo:{n:"il rettangolo",N:"Rettangolo",pts:[[6,26],[94,26],[94,74],[6,74]]},
+  pentagono:{n:"il pentagono",N:"Pentagono",pts:reg(5)},
+  esagono:{n:"l'esagono",N:"Esagono",pts:reg(6)},
+  cerchio:{n:"il cerchio",N:"Cerchio",pts:[]}
+};
+var KEYS=['triangolo','quadrato','rettangolo','pentagono','esagono','cerchio'];
+var NOCIRCLE=KEYS.filter(function(k){return k!=='cerchio';});
+var G={};
+function geoSvg(key,mode,pi){
+  var s=S[key];
+  var h='<svg viewBox="-10 -10 120 120" class="geo" style="--fill:var(--p'+pi+')" role="img" aria-label="'+s.n+'">';
+  if(key==='cerchio')h+='<circle class="f body" cx="50" cy="50" r="42"/>';
+  else h+='<polygon class="f body" points="'+s.pts.map(function(p){return p.join(',');}).join(' ')+'"/>';
+  if(mode==='vertici'){
+    s.pts.forEach(function(p,i){h+='<g class="vtx" data-i="'+i+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/><circle class="dot" cx="'+p[0]+'" cy="'+p[1]+'" r="5.5"/></g>';});
+  }
+  return h+'<g id="marks"></g></svg>';
+}
+function startAll(){
+  var modes=['lati','vertici','angoli'], rounds=[];
+  var pools={lati:shuffle(KEYS).slice(0,3),vertici:shuffle(NOCIRCLE).slice(0,3),angoli:shuffle(KEYS).slice(0,3)};
+  for(var r=0;r<3;r++)modes.forEach(function(m){rounds.push({mode:m,key:pools[m][r]});});
+  G={i:0,rounds:rounds,tries:0,score:0,locked:false,found:0};
+  show();
+}
+function show(){
+  setMsg('');
+  if(G.i>=G.rounds.length){
+    var h='<div class="end"><h2 class="big">Hai finito!</h2><p class="big" style="font-size:1.3rem">Risposte giuste al primo colpo: '+G.score+' su '+G.rounds.length+'.</p>'+
+      '<p class="sub">Ricorda: in ogni figura i lati, i vertici e gli angoli sono tanti uguali.</p><div class="recap">';
+    KEYS.forEach(function(k){var n=S[k].pts.length;h+='<div><b>'+S[k].N+'</b>'+n+' lati \u00b7 '+n+' vertici \u00b7 '+n+' angoli</div>';});
+    h+='</div><div class="row"><button class="btn" data-act="again">Gioca ancora</button></div></div>';
+    stage.innerHTML=h; return;
+  }
+  var r=G.rounds[G.i], s=S[r.key], n=s.pts.length, pi=pick([0,1,2,3,4,5]);
+  G.tries=0; G.locked=false; G.found=0;
+  var q, sub;
+  if(r.mode==='lati'){q='Quanti lati ha '+s.n+'?';sub='Un lato \u00e8 una linea che chiude la figura.';}
+  else if(r.mode==='vertici'){q='Tocca tutti i vertici: '+s.n+'!';sub='I vertici sono i punti dove si incontrano due lati.';}
+  else{q='Quanti angoli ha '+s.n+'?';sub='Ogni vertice ha il suo angolo.';}
+  var h2='<div class="prompt"><p class="kicker">Domanda '+(G.i+1)+' di '+G.rounds.length+'</p><h2 class="big">'+q+'</h2><p class="sub">'+sub+'</p>'+sayBtn(q)+'</div>'+geoSvg(r.key,r.mode,pi);
+  if(r.mode==='vertici'){
+    h2+='<p class="kicker" id="count" style="text-align:center">Trovati 0 di '+n+'</p>';
+  }else{
+    var opts=shuffle([n].concat(shuffle([0,1,2,3,4,5,6].filter(function(x){return x!==n;})).slice(0,2)));
+    h2+='<div class="opts">';
+    opts.forEach(function(o){h2+='<button class="num" data-num="'+o+'">'+o+'</button>';});
+    h2+='</div>';
+  }
+  h2+=dotsHtml(G.i,G.rounds.length);
+  stage.innerHTML=h2;
+}
+function marks(key,kind,done){
+  var pts=S[key].pts, n=pts.length, g=$('#marks'), i=0;
+  function step(){
+    if(i>=n){setTimeout(done,700);return;}
+    var x,y;
+    if(kind==='lati'){var a=pts[i],b=pts[(i+1)%n];x=(a[0]+b[0])/2;y=(a[1]+b[1])/2;}
+    else{x=pts[i][0]+(pts[i][0]-50)*0.2;y=pts[i][1]+(pts[i][1]-52)*0.2;}
+    g.insertAdjacentHTML('beforeend','<circle class="badge" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.5"/><text class="badgetxt" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'">'+(i+1)+'</text>');
+    i++; setTimeout(step,380);
+  }
+  step();
+}
+function next(){G.i++;show();}
+function finish(first){
+  if(first){G.score++;addStar();}
+  setMsg(pick(PRAISE),'good');
+}
+stage.addEventListener('click',function(e){
+  if(e.target.closest('[data-act]')){startAll();return;}
+  if(G.locked||!G.rounds)return;
+  var r=G.rounds[G.i]; if(!r)return;
+  var s=S[r.key], n=s.pts.length;
+  var nb=e.target.closest('[data-num]');
+  if(nb&&r.mode!=='vertici'){
+    var v=+nb.dataset.num;
+    if(v===n){
+      G.locked=true; nb.classList.add('ok'); finish(G.tries===0);
+      if(n===0){setMsg("Il cerchio non ha "+(r.mode==='lati'?'lati':'angoli')+": \u00e8 tutto curvo!",'good');setTimeout(next,2200);}
+      else marks(r.key,r.mode,next);
+    }else{
+      G.tries++; flash(nb,'no');
+      setMsg(r.mode==='lati'?'Conta con calma: tocca con il dito ogni lato e riprova!':'Gli angoli sono tanti quanti i vertici. Riprova!','warn');
+    }
+    return;
+  }
+  var vt=e.target.closest('.vtx');
+  if(vt&&r.mode==='vertici'){
+    if(vt.classList.contains('found'))return;
+    vt.classList.add('found'); G.found++;
+    $('#count').textContent='Trovati '+G.found+' di '+n;
+    if(G.found>=n){G.locked=true;finish(G.tries===0);setTimeout(next,1500);}
+    return;
+  }
+  if(e.target.closest('.body')&&r.mode==='vertici'){
+    G.tries++; flash($('.geo'),'no');
+    setMsg('Quello \u00e8 un lato. Cerca i punti dove due lati si incontrano!','warn');
+  }
+});
+startAll();
+
+</script>
+</body>
+</html>
